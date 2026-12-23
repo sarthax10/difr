@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>difr-launcher</AssemblyName>
+    <RootNamespace>Difr</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <CargoToml>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../Cargo.toml'))</CargoToml>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoToml), `(?m)^version = "([^"]+)"`).Groups[1].Value)</Version>
+    <PackAsTool>true</PackAsTool>
+    <PackageId>difr</PackageId>
+    <ToolCommandName>difr</ToolCommandName>
+    <Authors>difr contributors</Authors>
+    <Description>See what changed inside spreadsheets, PDFs, JSON and YAML</Description>
+    <PackageTags>diff;xlsx;excel;pdf;json;yaml;git;cli</PackageTags>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/sarthax10/difr</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/sarthax10/difr</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <!-- Binaries is a folder with <target>/difr[.exe] for every target. -->
+  <PropertyGroup>
+    <Targets Condition="'$(Targets)' == ''">darwin-arm64;darwin-x64;linux-arm64;linux-x64;win32-arm64;win32-x64</Targets>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Program Include="$(Targets)" Executable="difr" Platform="%(Identity)" />
+    <Program Update="win32-arm64;win32-x64" Executable="difr.exe" />
+    <Content Include="@(Program->'$(Binaries)/%(Platform)/%(Executable)')"
+             Link="programs/%(Platform)/%(Executable)"
+             CopyToOutputDirectory="PreserveNewest"
+             Pack="false" />
+    <None Include="../README.md;../LICENSE-MIT;../LICENSE-APACHE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>

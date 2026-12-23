@@ -1,0 +1,16 @@
+{
+  "name": "difr",
+  "description": "See what changed inside spreadsheets, PDFs, JSON and YAML",
+  "keywords": ["diff", "xlsx", "excel", "pdf", "json", "yaml", "git", "cli"],
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sarthax10/difr.git"
+  },
+  "bin": {
+    "difr": "bin/difr.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

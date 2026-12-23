@@ -1,0 +1,4 @@
+/target
+/npm/dist
+/nuget/bin
+/nuget/obj

@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check that the tag matches the version
+        run: grep -Fx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+
+  build:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - { target: darwin-arm64, os: macos-latest, rust: aarch64-apple-darwin }
+          - { target: darwin-x64, os: macos-latest, rust: x86_64-apple-darwin }
+          - { target: linux-arm64, os: ubuntu-24.04-arm, rust: aarch64-unknown-linux-musl }
+          - { target: linux-x64, os: ubuntu-latest, rust: x86_64-unknown-linux-musl }
+          - { target: win32-arm64, os: windows-latest, rust: aarch64-pc-windows-msvc }
+          - { target: win32-x64, os: windows-latest, rust: x86_64-pc-windows-msvc }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup target add ${{ matrix.rust }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked -p difr --target ${{ matrix.rust }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            target/${{ matrix.rust }}/release/difr
+            target/${{ matrix.rust }}/release/difr.exe
+          if-no-files-found: error
+
+  npm:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          path: binaries
+      - run: node npm/build.mjs binaries
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # The main package goes last, once everything it depends on exists.
+          for package in npm/dist/*-* npm/dist/difr; do
+            id=$(node -p "const p = require('./$package/package.json'); p.name + '@' + p.version")
+            if npm view "$id" version >/dev/null 2>&1; then
+              echo "$id is already published"
+            else
+              npm publish "./$package" --access public
+            fi
+          done
+
+  nuget:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          path: binaries
+      - run: dotnet pack nuget -p:Binaries="$PWD/binaries" -o packages
+      - name: Publish
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: >
+          dotnet nuget push packages/*.nupkg --skip-duplicate
+          --source https://api.nuget.org/v3/index.json
+          --api-key "$NUGET_API_KEY"
