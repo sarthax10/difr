@@ -269,6 +269,21 @@ fn standard_input_takes_the_other_format() {
 }
 
 #[test]
+fn closed_output_is_not_an_error() {
+    let sandbox = Sandbox::new();
+    sandbox.write("a.json", "[1]");
+    for (args, input, code) in [
+        (&["a.json", "-"][..], "[2]", 1),
+        (&["--json", "a.json", "-"], "[2]", 1),
+        (&["--json", "a.json", "-"], "[1]", 0),
+    ] {
+        let run = sandbox.difr_with_closed_stdout(args, input);
+        assert_eq!(run.stderr, "", "{args:?} {input}");
+        assert_eq!(run.code, code, "{args:?} {input}");
+    }
+}
+
+#[test]
 fn quiet_only_sets_the_exit_status() {
     let sandbox = Sandbox::new();
     sandbox.write("a.txt", "a");

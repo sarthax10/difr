@@ -52,6 +52,25 @@ impl Sandbox {
             .into()
     }
 
+    /// Closes difr's output before it has anything to print.
+    pub fn difr_with_closed_stdout(&self, args: &[&str], input: &str) -> Run {
+        use std::io::Write;
+
+        let mut child = self
+            .command(env!("CARGO_BIN_EXE_difr"))
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        drop(child.stdout.take());
+        let mut stdin = child.stdin.take().unwrap();
+        stdin.write_all(input.as_bytes()).unwrap();
+        drop(stdin);
+        child.wait_with_output().unwrap().into()
+    }
+
     pub fn difr_with_stdin(&self, args: &[&str], input: &str) -> Run {
         use std::io::Write;
 
