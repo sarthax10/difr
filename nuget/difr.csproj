@@ -25,6 +25,7 @@
     <PackageProjectUrl>https://github.com/sarthax10/difr</PackageProjectUrl>
     <RepositoryUrl>https://github.com/sarthax10/difr</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
   </PropertyGroup>
 
   <!-- Binaries is a folder with <target>/difr[.exe] for every target. -->
@@ -39,7 +40,7 @@
              Link="programs/%(Platform)/%(Executable)"
              CopyToOutputDirectory="PreserveNewest"
              Pack="false" />
-    <None Include="../README.md;../LICENSE-MIT;../LICENSE-APACHE" Pack="true" PackagePath="/" />
+    <None Include="../README.md;../assets/icon.png;../LICENSE-MIT;../LICENSE-APACHE" Pack="true" PackagePath="/" />
   </ItemGroup>
 
 </Project>
