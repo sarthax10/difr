@@ -19,8 +19,8 @@
     <PackageId>difr</PackageId>
     <ToolCommandName>difr</ToolCommandName>
     <Authors>difr contributors</Authors>
-    <Description>See what changed inside spreadsheets, PDFs, JSON and YAML</Description>
-    <PackageTags>diff;xlsx;excel;pdf;json;yaml;git;cli</PackageTags>
+    <Description>See what changed inside spreadsheets, Word documents, PDFs, JSON and YAML</Description>
+    <PackageTags>diff;xlsx;excel;docx;word;pdf;json;yaml;git;cli</PackageTags>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/sarthax10/difr</PackageProjectUrl>
     <RepositoryUrl>https://github.com/sarthax10/difr</RepositoryUrl>

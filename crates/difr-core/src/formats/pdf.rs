@@ -1,13 +1,10 @@
 use std::thread;
 
 use pdf_extract::{Document, OutputError, PlainTextOutput, output_doc_page};
-use similar::{DiffTag, group_diff_ops};
 
-use super::text::{Hunk, Segment, Tag};
-use crate::align::edit_script;
+use super::words;
 use crate::{Diff, Error, Format, Input};
 
-const CONTEXT_WORDS: usize = 6;
 const STACK_SIZE: usize = 16 * 1024 * 1024;
 
 /// `pdf_extract` panics on some malformed files. Extraction runs on a thread
@@ -21,42 +18,14 @@ struct Word {
 
 /// Compares PDFs word by word, since one edit can rewrap a whole paragraph.
 pub fn diff(old: &Input, new: &Input) -> Result<Diff, Error> {
-    let old = words(old)?;
-    let new = words(new)?;
+    let old = read_words(old)?;
+    let new = read_words(new)?;
     let old_text: Vec<&str> = old.iter().map(|w| w.text.as_str()).collect();
     let new_text: Vec<&str> = new.iter().map(|w| w.text.as_str()).collect();
 
-    let hunks = group_diff_ops(edit_script(&old_text, &new_text), CONTEXT_WORDS)
-        .into_iter()
-        .map(|ops| {
-            let mut segments = Vec::new();
-            let mut push = |tag, words: &[&str]| {
-                if !words.is_empty() {
-                    segments.push(Segment {
-                        tag,
-                        text: words.join(" "),
-                    });
-                }
-            };
-            for op in &ops {
-                if op.tag() == DiffTag::Equal {
-                    push(Tag::Equal, &new_text[op.new_range()]);
-                } else {
-                    push(Tag::Removed, &old_text[op.old_range()]);
-                    push(Tag::Added, &new_text[op.new_range()]);
-                }
-            }
-
-            let first_change = ops.iter().find(|op| op.tag() != DiffTag::Equal);
-            let (o, n) =
-                first_change.map_or((0, 0), |op| (op.old_range().start, op.new_range().start));
-            Hunk {
-                old_start: page_at(&old, o),
-                new_start: page_at(&new, n),
-                segments,
-            }
-        })
-        .collect();
+    let hunks = words::diff(&old_text, &new_text, |o, n| {
+        (page_at(&old, o), page_at(&new, n))
+    });
     Ok(Diff::Words { hunks })
 }
 
@@ -64,7 +33,7 @@ fn page_at(words: &[Word], index: usize) -> usize {
     words.get(index).or(words.last()).map_or(1, |w| w.page)
 }
 
-fn words(input: &Input) -> Result<Vec<Word>, Error> {
+fn read_words(input: &Input) -> Result<Vec<Word>, Error> {
     let pages = extract_pages(input)?;
     let words: Vec<Word> = pages
         .iter()

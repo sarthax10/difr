@@ -1,11 +1,11 @@
 [package]
 name = "difr"
-description = "See what changed inside spreadsheets, PDFs, JSON and YAML"
+description = "See what changed inside spreadsheets, Word documents, PDFs, JSON and YAML"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-keywords = ["diff", "xlsx", "pdf", "json", "git"]
+keywords = ["diff", "xlsx", "docx", "pdf", "git"]
 readme = "../../README.md"
 categories = ["command-line-utilities"]
 
@@ -19,3 +19,4 @@ serde_json.workspace = true
 [dev-dependencies]
 rust_xlsxwriter = "0.90"
 tempfile = "3"
+zip = { version = "9.1", default-features = false, features = ["deflate"] }

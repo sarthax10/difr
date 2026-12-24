@@ -13,7 +13,7 @@ use crate::{Result, render, warn_about_fallback};
 const DRIVER: &str = "diff.difr.command";
 const BLOCK_START: &str = "# difr: start";
 const BLOCK_END: &str = "# difr: end";
-const EXTENSIONS: &[&str] = &["xlsx", "xlsm", "xlsb", "xls", "ods", "pdf"];
+const EXTENSIONS: &[&str] = &["xlsx", "xlsm", "xlsb", "xls", "ods", "docx", "docm", "pdf"];
 
 pub fn setup(global: bool, remove: bool) -> Result<u8> {
     let scope = if global { "--global" } else { "--local" };

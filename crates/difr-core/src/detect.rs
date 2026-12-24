@@ -11,6 +11,7 @@ pub enum Format {
     Json,
     Yaml,
     Sheet,
+    Word,
     Pdf,
     Text,
     Binary,
@@ -22,6 +23,7 @@ impl fmt::Display for Format {
             Format::Json => "JSON",
             Format::Yaml => "YAML",
             Format::Sheet => "spreadsheet",
+            Format::Word => "Word document",
             Format::Pdf => "PDF",
             Format::Text => "text",
             Format::Binary => "binary",
@@ -40,6 +42,7 @@ impl Format {
             Some("json" | "geojson" | "webmanifest") => Format::Json,
             Some("yaml" | "yml") => Format::Yaml,
             Some("xlsx" | "xlsm" | "xlsb" | "xls" | "ods") => Format::Sheet,
+            Some("docx" | "docm" | "dotx" | "dotm") => Format::Word,
             Some("pdf") => Format::Pdf,
             extension => sniff(input.bytes, extension.is_some()),
         }
@@ -54,7 +57,9 @@ fn sniff(bytes: &[u8], has_extension: bool) -> Format {
     }
     // Zip and OLE hold many formats, so only guess when the name says nothing.
     if !has_extension && (bytes.starts_with(b"PK\x03\x04") || bytes.starts_with(OLE)) {
-        return Format::Sheet;
+        // Zip archives list their file names uncompressed.
+        let is_word = bytes.windows(5).any(|name| name == b"word/");
+        return if is_word { Format::Word } else { Format::Sheet };
     }
     if bytes.contains(&0) {
         return Format::Binary;
@@ -84,10 +89,11 @@ mod tests {
         assert_eq!(detect("-", b"%PDF-1.7"), Format::Pdf);
         assert_eq!(detect("-", b" {\"a\": 1}"), Format::Json);
         assert_eq!(detect("-", b"PK\x03\x04"), Format::Sheet);
+        assert_eq!(detect("-", b"PK\x03\x04 word/document.xml"), Format::Word);
     }
 
     #[test]
     fn unknown_archives_are_binary() {
-        assert_eq!(detect("a.docx", b"PK\x03\x04\0\0"), Format::Binary);
+        assert_eq!(detect("a.zip", b"PK\x03\x04\0\0"), Format::Binary);
     }
 }

@@ -21,6 +21,7 @@ use serde::Serialize;
 
 pub use detect::Format;
 pub use error::Error;
+pub use formats::document::DocumentPart;
 pub use formats::pdf::PDF_THREAD_NAME;
 pub use formats::sheet::{Cell, SheetChange, SheetDiff, SheetStatus};
 pub use formats::text::{Hunk, Segment, Tag};
@@ -56,6 +57,9 @@ pub enum Diff {
     Workbook {
         sheets: Vec<SheetDiff>,
     },
+    Document {
+        parts: Vec<DocumentPart>,
+    },
     /// Line-by-line changes.
     Lines {
         hunks: Vec<Hunk>,
@@ -74,6 +78,7 @@ impl Diff {
         match format {
             Format::Json | Format::Yaml => Diff::Tree { changes: vec![] },
             Format::Sheet => Diff::Workbook { sheets: vec![] },
+            Format::Word => Diff::Document { parts: vec![] },
             Format::Pdf => Diff::Words { hunks: vec![] },
             Format::Text => Diff::Lines { hunks: vec![] },
             Format::Binary => Diff::Binary { differs: false },
@@ -84,6 +89,7 @@ impl Diff {
         match self {
             Diff::Tree { changes } => changes.is_empty(),
             Diff::Workbook { sheets } => sheets.is_empty(),
+            Diff::Document { parts } => parts.is_empty(),
             Diff::Lines { hunks } | Diff::Words { hunks } => hunks.is_empty(),
             Diff::Binary { differs } => !differs,
         }
@@ -126,6 +132,9 @@ pub fn compare(old: &Input, new: &Input, format: Option<Format>) -> Result<Compa
         }
         (Format::Sheet, Format::Sheet) => Diff::Workbook {
             sheets: formats::sheet::diff(old, new)?,
+        },
+        (Format::Word, Format::Word) => Diff::Document {
+            parts: formats::document::diff(old, new)?,
         },
         (Format::Pdf, Format::Pdf) => formats::pdf::diff(old, new)?,
         (Format::Text, Format::Text) => formats::text::diff(old.bytes, new.bytes),

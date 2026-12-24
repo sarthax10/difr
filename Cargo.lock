@@ -361,6 +361,7 @@ dependencies = [
  "rust_xlsxwriter",
  "serde_json",
  "tempfile",
+ "zip 9.10.1",
 ]
 
 [[package]]
@@ -369,11 +370,13 @@ version = "0.1.0"
 dependencies = [
  "calamine",
  "pdf-extract",
+ "quick-xml",
  "serde",
  "serde_json",
  "serde_yaml_ng",
  "similar",
  "thiserror",
+ "zip 9.10.1",
 ]
 
 [[package]]
