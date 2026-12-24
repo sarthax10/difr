@@ -1,5 +1,5 @@
 {
-  "name": "difr",
+  "name": "@difr/cli",
   "description": "See what changed inside spreadsheets, Word documents, PDFs, JSON and YAML",
   "keywords": ["diff", "xlsx", "excel", "docx", "word", "pdf", "json", "yaml", "git", "cli"],
   "license": "MIT OR Apache-2.0",

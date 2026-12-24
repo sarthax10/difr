@@ -1,7 +1,7 @@
 ![difr](https://raw.githubusercontent.com/sarthax10/difr/main/assets/logo.svg)
 
 [![CI](https://github.com/sarthax10/difr/actions/workflows/ci.yml/badge.svg)](https://github.com/sarthax10/difr/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/difr)](https://www.npmjs.com/package/difr)
+[![npm](https://img.shields.io/npm/v/@difr/cli)](https://www.npmjs.com/package/@difr/cli)
 [![NuGet](https://img.shields.io/nuget/v/difr)](https://www.nuget.org/packages/difr)
 
 `diff` for files that `diff` can't read. Give it two versions of a spreadsheet,
@@ -15,7 +15,7 @@ Word document or PDF and it prints what changed, in the terminal or in
 With Node.js 18 or later:
 
 ```sh
-npm install -g difr
+npm install -g @difr/cli
 ```
 
 With the .NET SDK 8 or later:
