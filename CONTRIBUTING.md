@@ -33,5 +33,6 @@ for something difr didn't understand is the worst bug it can have.
 1. Update the version in `Cargo.toml`, in both `[workspace.package]` and the
    `difr-core` dependency, and add the changes to `CHANGELOG.md`.
 2. Tag the commit `v<version>` and push the tag. The release workflow builds
-   every platform and publishes to npm and NuGet, using the `NPM_TOKEN` and
-   `NUGET_API_KEY` secrets.
+   every platform and publishes to npm and NuGet. npm uses the `NPM_TOKEN`
+   secret. NuGet uses trusted publishing, which is tied to the repository and
+   the name of `release.yml`.
