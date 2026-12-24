@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "difr"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anstream",
  "anstyle",
@@ -366,7 +366,7 @@ dependencies = [
 
 [[package]]
 name = "difr-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "calamine",
  "pdf-extract",

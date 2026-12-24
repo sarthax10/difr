@@ -50,7 +50,7 @@ for (const target of requested.length > 0 ? requested : TARGETS) {
   chmodSync(join(directory, executable), 0o755);
   writeFileSync(
     join(directory, "README.md"),
-    `The ${target} program for [difr](https://www.npmjs.com/package/difr).\n`,
+    `The ${target} program for [difr](https://www.npmjs.com/package/@difr/cli).\n`,
   );
   writePackage(directory, {
     name: `@difr/${target}`,

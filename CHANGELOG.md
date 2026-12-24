@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 - 2026-12-24
+
+- The npm package is now `@difr/cli`, because npm doesn't allow the name `difr`.
+  The command is still `difr`.
+
 ## 0.1.0 - 2026-12-24
 
 - Compare spreadsheets, Word documents, PDFs, JSON, YAML and plain text
