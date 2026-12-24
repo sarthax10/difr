@@ -71,6 +71,9 @@ jobs:
   nuget:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v4
@@ -80,9 +83,13 @@ jobs:
         with:
           path: binaries
       - run: dotnet pack nuget -p:Binaries="$PWD/binaries" -o packages
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: sarthax10
       - name: Publish
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: >
           dotnet nuget push packages/*.nupkg --skip-duplicate
           --source https://api.nuget.org/v3/index.json
