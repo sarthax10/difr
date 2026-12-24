@@ -1,87 +1,114 @@
-# difr
+![difr](https://raw.githubusercontent.com/sarthax10/difr/main/assets/logo.svg)
 
-`diff` for files that `diff` can't read.
+[![CI](https://github.com/sarthax10/difr/actions/workflows/ci.yml/badge.svg)](https://github.com/sarthax10/difr/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/difr)](https://www.npmjs.com/package/difr)
+[![NuGet](https://img.shields.io/nuget/v/difr)](https://www.nuget.org/packages/difr)
 
-```console
-$ difr budget-v1.xlsx budget-v2.xlsx
-budget-v1.xlsx → budget-v2.xlsx
+`diff` for files that `diff` can't read. Give it two versions of a spreadsheet,
+Word document or PDF and it prints what changed, in the terminal or in
+`git diff`.
 
-Sheet "Marketing"
-~ B2: 5000 → 7500
-+ row 3: "Influencers", 2000
-~ B6 (was B5): 7000 → 11500 (recalculated)
-```
-
-```console
-$ difr contract-draft.pdf contract-final.pdf
-contract-draft.pdf → contract-final.pdf
-
-page 2
-  the parties. Payment is due within [-30-] {+15 business+} days of the invoice date. Late
-```
-
-## Formats
-
-| Format | Compared by |
-| --- | --- |
-| XLSX, XLSM, XLSB, XLS, ODS | Cell. Inserted rows and columns are recognised, and formulas that only shifted are ignored. |
-| DOCX, DOCM | Paragraph, then word. Headers, footers, footnotes and comments are included, and tracked changes count as accepted. |
-| PDF | Word, so rewrapped paragraphs don't matter |
-| JSON, YAML | Value. Key order and formatting are ignored, and the two can be compared with each other. |
-| Anything else that is text | Line |
+![difr comparing two spreadsheets and two Word documents](https://raw.githubusercontent.com/sarthax10/difr/main/assets/demo.svg)
 
 ## Install
+
+With Node.js 18 or later:
 
 ```sh
 npm install -g difr
 ```
 
-or, with the .NET SDK 8 or later:
+With the .NET SDK 8 or later:
 
 ```sh
 dotnet tool install -g difr
 ```
 
-Both install a prebuilt program for Windows, macOS or Linux. To build it
-yourself with [Rust](https://rustup.rs), run this in a clone of the repository:
+Both install the same prebuilt program for Windows, macOS or Linux, on x64 or
+ARM64. To build it yourself with [Rust](https://rustup.rs):
 
 ```sh
-cargo install --path crates/difr
+git clone https://github.com/sarthax10/difr
+cargo install --path difr/crates/difr
 ```
 
-## Git
+## Usage
+
+```sh
+difr old.xlsx new.xlsx
+```
+
+The format is detected for you. `--format` overrides it, and `difr --help` lists
+every option.
+
+| Format | How it is compared |
+| --- | --- |
+| XLSX, XLSM, XLSB, XLS, ODS | Cell by cell. Inserted rows and columns are recognised, and formulas that only shifted are ignored. |
+| DOCX, DOCM | By paragraph, then by word. Headers, footers, footnotes and comments are included, and tracked changes count as accepted. |
+| PDF | Word by word, so rewrapped paragraphs don't matter. |
+| JSON, YAML | Value by value. Key order and formatting are ignored. |
+| Other text | Line by line. |
+
+JSON and YAML can also be compared with each other:
+
+```console
+$ difr config.json config.yaml
+config.json → config.yaml
+~ replicas: 2 → 4
+~ image.tag: "4.1.0" → "4.2.0"
++ regions[2]: "ap-south-1"
+- debug: true
+```
+
+### Git
+
+Run this once in a repository:
 
 ```sh
 difr git-setup
 ```
 
-`git diff` now shows real changes for spreadsheets, Word documents and
-PDFs in this repository.
-Nothing is added to your commits. Use `--global` to cover every repository and
-`--remove` to undo it. `git show` and `git log -p` need `--ext-diff`.
+`git diff` now shows real changes for spreadsheets, Word documents and PDFs
+there. The setup stays on your machine and adds nothing to your commits.
 
-## Scripts
+- `difr git-setup --global` covers every repository.
+- `difr git-setup --remove` undoes it.
+- `git show` and `git log -p` need `--ext-diff`.
 
-`--json` prints every change in a structured form, and `-q` prints nothing. The
-exit status is 0 for no differences, 1 for differences and 2 for errors. Either
-file can be `-` for standard input:
+### Scripts
+
+The exit status is 0 for no differences, 1 for differences and 2 for errors.
+`-q` prints nothing, so a script can check just that:
 
 ```sh
-curl -s https://example.com/config.json | difr config.json -
+difr -q expected.xlsx report.xlsx || exit 1
 ```
 
-The comparison engine is a separate library, [`difr-core`](crates/difr-core).
+`--json` prints every change in a structured form. Either file can be `-` for
+standard input:
+
+```sh
+curl -s https://example.com/config.json | difr --json config.json -
+```
 
 ## Limitations
 
-- Spreadsheet formatting, charts, comments and merged cells are not compared.
-- Formatting and images in Word documents are not compared. Old `.doc` files are
-  not supported.
-- Images and layout in PDFs are not compared. Scanned PDFs have no text to
-  compare and are reported as an error.
+- Formatting, images and charts are not compared in any format. Neither are
+  comments and merged cells in spreadsheets.
+- Password-protected files and scanned PDFs can't be read and are reported as
+  errors. For old `.doc` files, difr only says whether they differ.
 - A renamed sheet shows up as one removed and one added.
-- Password-protected files can't be opened.
+
+## Contributing
+
+Bug reports are most useful with a small pair of files that shows the problem.
+[CONTRIBUTING.md](https://github.com/sarthax10/difr/blob/main/CONTRIBUTING.md)
+explains how to build and test difr and how to add a format. The comparison
+engine is a separate library,
+[`difr-core`](https://github.com/sarthax10/difr/tree/main/crates/difr-core).
 
 ## License
 
-[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.
+[MIT](https://github.com/sarthax10/difr/blob/main/LICENSE-MIT) or
+[Apache 2.0](https://github.com/sarthax10/difr/blob/main/LICENSE-APACHE), at
+your option.

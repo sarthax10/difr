@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="396" viewBox="0 0 680 396" role="img" aria-label="difr comparing two spreadsheets and two Word documents">
+  <style>
+    text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; fill: #d8d6d0; white-space: pre }
+    .b { font-weight: 700; fill: #f2efe8 }
+    .d { fill: #868b93 }
+    .g { fill: #4cc26b }
+    .r { fill: #f0605a }
+    .y { fill: #dcb054 }
+    .c { fill: #5cb8c4 }
+  </style>
+  <rect width="680" height="396" rx="10" fill="#16191d"/>
+  <text x="24" y="37" xml:space="preserve"><tspan class="d">$</tspan> difr budget-v1.xlsx budget-v2.xlsx</text>
+  <text x="24" y="59" xml:space="preserve"><tspan class="b">budget-v1.xlsx → budget-v2.xlsx</tspan></text>
+  <text x="24" y="103" xml:space="preserve"><tspan class="b">Sheet "Marketing"</tspan></text>
+  <text x="24" y="125" xml:space="preserve"><tspan class="y">~</tspan> B2: <tspan class="r">5000</tspan> → <tspan class="g">7500</tspan></text>
+  <text x="24" y="147" xml:space="preserve"><tspan class="g">+ row 3: "Influencers", 2000</tspan></text>
+  <text x="24" y="169" xml:space="preserve"><tspan class="y">~</tspan> B6<tspan class="d"> (was B5)</tspan>: <tspan class="r">7000</tspan> → <tspan class="g">11500</tspan><tspan class="d"> (recalculated)</tspan></text>
+  <text x="24" y="213" xml:space="preserve"><tspan class="d">$</tspan> difr contract-draft.docx contract-final.docx</text>
+  <text x="24" y="235" xml:space="preserve"><tspan class="b">contract-draft.docx → contract-final.docx</tspan></text>
+  <text x="24" y="279" xml:space="preserve"><tspan class="c">paragraph 3</tspan></text>
+  <text x="24" y="301" xml:space="preserve">  Payment is due within <tspan class="r">[-30-]</tspan> <tspan class="g">{+15 business+}</tspan> days of the invoice date.</text>
+  <text x="24" y="345" xml:space="preserve"><tspan class="c">paragraph 5</tspan></text>
+  <text x="24" y="367" xml:space="preserve">  <tspan class="g">{+Late payments accrue interest at 2% per month.+}</tspan></text>
+</svg>
