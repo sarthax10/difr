@@ -8,7 +8,7 @@ Exit status:
   1  differences found
   2  something went wrong";
 
-/// See what changed inside spreadsheets, PDFs, JSON and YAML
+/// See what changed inside spreadsheets, Word documents, PDFs, JSON and YAML
 #[derive(Parser)]
 #[command(version, after_help = EXIT_CODES, args_conflicts_with_subcommands = true)]
 #[command(arg_required_else_help = true)]
@@ -41,7 +41,7 @@ pub struct CompareArgs {
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// Make `git diff` use difr for spreadsheets and PDFs
+    /// Make `git diff` use difr for spreadsheets, Word documents and PDFs
     GitSetup {
         /// Set up every repository instead of just this one
         #[arg(long)]
@@ -70,6 +70,7 @@ pub enum Format {
     Json,
     Yaml,
     Sheet,
+    Word,
     Pdf,
     Text,
 }
@@ -80,6 +81,7 @@ impl From<Format> for difr_core::Format {
             Format::Json => Self::Json,
             Format::Yaml => Self::Yaml,
             Format::Sheet => Self::Sheet,
+            Format::Word => Self::Word,
             Format::Pdf => Self::Pdf,
             Format::Text => Self::Text,
         }

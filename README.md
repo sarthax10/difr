@@ -25,6 +25,7 @@ page 2
 | Format | Compared by |
 | --- | --- |
 | XLSX, XLSM, XLSB, XLS, ODS | Cell. Inserted rows and columns are recognised, and formulas that only shifted are ignored. |
+| DOCX, DOCM | Paragraph, then word. Headers, footers, footnotes and comments are included, and tracked changes count as accepted. |
 | PDF | Word, so rewrapped paragraphs don't matter |
 | JSON, YAML | Value. Key order and formatting are ignored, and the two can be compared with each other. |
 | Anything else that is text | Line |
@@ -54,7 +55,8 @@ cargo install --path crates/difr
 difr git-setup
 ```
 
-`git diff` now shows real changes for spreadsheets and PDFs in this repository.
+`git diff` now shows real changes for spreadsheets, Word documents and
+PDFs in this repository.
 Nothing is added to your commits. Use `--global` to cover every repository and
 `--remove` to undo it. `git show` and `git log -p` need `--ext-diff`.
 
@@ -73,6 +75,8 @@ The comparison engine is a separate library, [`difr-core`](crates/difr-core).
 ## Limitations
 
 - Spreadsheet formatting, charts, comments and merged cells are not compared.
+- Formatting and images in Word documents are not compared. Old `.doc` files are
+  not supported.
 - Images and layout in PDFs are not compared. Scanned PDFs have no text to
   compare and are reported as an error.
 - A renamed sheet shows up as one removed and one added.

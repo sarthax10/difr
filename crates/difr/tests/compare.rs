@@ -1,6 +1,6 @@
 mod common;
 
-use common::{Run, Sandbox, pdf, workbook};
+use common::{Run, Sandbox, docx, pdf, workbook};
 use serde_json::Value;
 
 fn compare(old: (&str, &[u8]), new: (&str, &[u8])) -> Run {
@@ -225,7 +225,7 @@ fn pdf_without_text_is_an_error() {
 
 #[test]
 fn damaged_files_are_errors() {
-    for name in ["a.pdf", "a.xlsx"] {
+    for name in ["a.pdf", "a.xlsx", "a.docx"] {
         let run = compare((name, b"garbage"), (&format!("b{name}"), b"more garbage"));
         assert!(
             run.stderr.starts_with(&format!("difr: {name}: invalid")),
@@ -304,4 +304,61 @@ fn recalculated_cells_are_summarised() {
         "{}",
         run.stdout
     );
+}
+
+#[test]
+fn word_document() {
+    let old = docx(&[
+        (
+            "document",
+            &[
+                "Service agreement",
+                "Payment is due within 30 days of the invoice date.",
+                "The supplier may use subcontractors.",
+                "This agreement is governed by the laws of India.",
+            ],
+        ),
+        ("footnotes", &["Excluding public holidays."]),
+    ]);
+    let new = docx(&[
+        (
+            "document",
+            &[
+                "Service agreement",
+                "Late payments accrue interest.",
+                "Payment is due within 15 business days of the invoice date.",
+                "This agreement is governed by the laws of India.",
+            ],
+        ),
+        ("footnotes", &["Including public holidays."]),
+    ]);
+    let run = compare(("old.docx", &old), ("new.docx", &new));
+    assert_eq!(
+        run.stdout,
+        "\
+old.docx → new.docx
+
+paragraph 2
+  {+Late payments accrue interest.+}
+
+paragraph 2 → 3
+  Payment is due within [-30-] {+15 business+} days of the invoice date.
+
+paragraph 3
+  [-The supplier may use subcontractors.-]
+
+footnotes, paragraph 1
+  [-Excluding-] {+Including+} public holidays.
+"
+    );
+}
+
+#[test]
+fn spreadsheet_named_as_word_is_an_error() {
+    let sheet = workbook(&[("S", &[&["a"]])]);
+    let run = compare(
+        ("a.docx", &sheet),
+        ("b.docx", &docx(&[("document", &["a"])])),
+    );
+    assert_eq!(run.code, 2, "{}", run.stdout);
 }

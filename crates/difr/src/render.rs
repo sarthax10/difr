@@ -3,7 +3,8 @@ use std::io::{self, Write};
 
 use anstyle::{AnsiColor, Style};
 use difr_core::{
-    Cell, Diff, Hunk, SheetChange, SheetDiff, SheetStatus, Tag, TreeChange, TreeChangeKind,
+    Cell, Diff, DocumentPart, Hunk, SheetChange, SheetDiff, SheetStatus, Tag, TreeChange,
+    TreeChangeKind,
 };
 use serde_json::Value;
 
@@ -31,7 +32,11 @@ pub fn diff(out: &mut impl Write, diff: &Diff) -> io::Result<()> {
         Diff::Tree { changes } => changes.iter().try_for_each(|change| tree(out, change)),
         Diff::Workbook { sheets } => sheets.iter().try_for_each(|s| sheet(out, s)),
         Diff::Lines { hunks } => hunks.iter().try_for_each(|hunk| lines(out, hunk)),
-        Diff::Words { hunks } => hunks.iter().try_for_each(|hunk| words(out, hunk)),
+        Diff::Document { parts } => parts.iter().try_for_each(|part| document(out, part)),
+        Diff::Words { hunks } => hunks.iter().try_for_each(|hunk| {
+            position(out, "page", hunk)?;
+            words(out, hunk)
+        }),
         Diff::Binary { .. } => writeln!(out, "Binary files differ"),
     }
 }
@@ -148,13 +153,32 @@ fn lines(out: &mut impl Write, hunk: &Hunk) -> io::Result<()> {
     Ok(())
 }
 
-fn words(out: &mut impl Write, hunk: &Hunk) -> io::Result<()> {
-    if hunk.old_start == hunk.new_start {
-        writeln!(out, "\n{POSITION}page {}{POSITION:#}", hunk.new_start)?;
-    } else {
-        let (old, new) = (hunk.old_start, hunk.new_start);
-        writeln!(out, "\n{POSITION}page {old} → {new}{POSITION:#}")?;
+fn document(out: &mut impl Write, part: &DocumentPart) -> io::Result<()> {
+    let unit = match part.name {
+        "body" => "paragraph".to_owned(),
+        name => format!("{name}, paragraph"),
+    };
+    for hunk in &part.hunks {
+        position(out, &unit, hunk)?;
+        words(out, hunk)?;
     }
+    Ok(())
+}
+
+fn position(out: &mut impl Write, unit: &str, hunk: &Hunk) -> io::Result<()> {
+    let (old, new) = (hunk.old_start, hunk.new_start);
+    let only = |tag| hunk.segments.iter().all(|segment| segment.tag == tag);
+    let at = if old == new || only(Tag::Added) {
+        new.to_string()
+    } else if only(Tag::Removed) {
+        old.to_string()
+    } else {
+        format!("{old} → {new}")
+    };
+    writeln!(out, "\n{POSITION}{unit} {at}{POSITION:#}")
+}
+
+fn words(out: &mut impl Write, hunk: &Hunk) -> io::Result<()> {
     write!(out, " ")?;
     for segment in &hunk.segments {
         let text = printable(&segment.text);

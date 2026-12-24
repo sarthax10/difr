@@ -166,3 +166,35 @@ pub fn pdf(pages: &[&[&str]]) -> Vec<u8> {
     ));
     out.into_bytes()
 }
+
+/// Builds a Word document from (file, paragraphs) pairs, such as
+/// `("document", &["Hello"])`.
+pub fn docx(files: &[(&str, &[&str])]) -> Vec<u8> {
+    use std::io::{Cursor, Write};
+    use zip::{ZipWriter, write::SimpleFileOptions};
+
+    let mut archive = ZipWriter::new(Cursor::new(Vec::new()));
+    let mut add = |name: &str, text: &str| {
+        archive
+            .start_file(name, SimpleFileOptions::default())
+            .unwrap();
+        archive.write_all(text.as_bytes()).unwrap();
+    };
+    add(
+        "_rels/.rels",
+        "<Relationships><Relationship Id=\"rId1\" Target=\"word/document.xml\" \
+         Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\"/>\
+         </Relationships>",
+    );
+    for (name, paragraphs) in files {
+        let body: String = paragraphs
+            .iter()
+            .map(|text| format!("<w:p><w:r><w:t>{text}</w:t></w:r></w:p>"))
+            .collect();
+        add(
+            &format!("word/{name}.xml"),
+            &format!("<w:{name}>{body}</w:{name}>"),
+        );
+    }
+    archive.finish().unwrap().into_inner()
+}

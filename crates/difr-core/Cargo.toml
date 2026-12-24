@@ -1,6 +1,6 @@
 [package]
 name = "difr-core"
-description = "Content-aware diffing for spreadsheets, PDFs, JSON and YAML"
+description = "Content-aware diffing for spreadsheets, Word documents, PDFs, JSON and YAML"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,8 +9,10 @@ repository.workspace = true
 [dependencies]
 calamine = "0.40"
 pdf-extract = "0.12"
+quick-xml = "0.42"
 serde.workspace = true
 serde_json.workspace = true
 serde_yaml_ng = "0.10"
 similar = "3"
 thiserror = "2"
+zip = { version = "9.1", default-features = false, features = ["deflate"] }
