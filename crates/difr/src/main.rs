@@ -74,10 +74,10 @@ fn run(args: &CompareArgs) -> Result<u8> {
         return Ok(code);
     }
     if args.json {
-        let mut out = io::stdout().lock();
-        serde_json::to_writer_pretty(&mut out, &result)?;
-        writeln!(out)?;
-        return Ok(code);
+        return match print_json(&result) {
+            Err(err) if err.kind() != io::ErrorKind::BrokenPipe => Err(err.into()),
+            _ => Ok(code),
+        };
     }
 
     warn_about_fallback(&result);
@@ -92,6 +92,12 @@ fn run(args: &CompareArgs) -> Result<u8> {
         out.flush()?;
     }
     Ok(code)
+}
+
+fn print_json(result: &Comparison) -> io::Result<()> {
+    let mut out = io::stdout().lock();
+    serde_json::to_writer_pretty(&mut out, result)?;
+    writeln!(out)
 }
 
 fn read(path: &str) -> Result<Vec<u8>> {
